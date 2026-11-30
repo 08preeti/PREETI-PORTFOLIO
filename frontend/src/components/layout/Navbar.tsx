@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Layers, Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
 import { PrimaryButton } from '@/components/ui/Buttons';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 const navItems = [
   { label: 'Origin', href: '#about', chapter: '01' },
@@ -67,8 +68,9 @@ export const Navbar: React.FC = () => {
             ))}
           </div>
 
-          {/* Desktop CTA Button */}
-          <div className="hidden sm:flex items-center gap-3">
+          {/* Desktop CTA Button & Theme Toggle */}
+          <div className="hidden sm:flex items-center gap-2 md:gap-3">
+            <ThemeToggle />
             <a
               href="#contact"
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-mono font-bold uppercase text-ink bg-comic-yellow border-2 border-ink shadow-comic-sm hover:shadow-comic hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all select-none"
@@ -78,14 +80,17 @@ export const Navbar: React.FC = () => {
             </a>
           </div>
 
-          {/* Mobile Hamburger Toggle Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-ink bg-paper border-2 border-ink shadow-comic-sm hover:bg-comic-yellow transition-colors"
-            aria-label="Toggle Navigation Menu"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {/* Mobile Actions: Theme Toggle & Hamburger */}
+          <div className="flex sm:hidden items-center gap-2">
+            <ThemeToggle />
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 text-ink bg-paper border-2 border-ink shadow-comic-sm hover:bg-comic-yellow transition-colors"
+              aria-label="Toggle Navigation Menu"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </nav>
       </div>
 

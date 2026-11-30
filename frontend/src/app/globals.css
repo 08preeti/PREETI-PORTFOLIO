@@ -14,6 +14,103 @@
   --comic-mint: #6fcf97;
 }
 
+/* Dark Mode Theme Tokens */
+.dark {
+  --ink: #f4f0e8;
+  --ink-muted: #c5c8de;
+  --paper: #0c0d15;
+  --paper-light: #151624;
+  --paper-card: #131422;
+  --comic-yellow: #ffd564;
+  --comic-coral: #ff6b81;
+  --comic-violet: #9d9bff;
+  --comic-cyan: #4ec0e8;
+  --comic-mint: #5ec88a;
+  color-scheme: dark;
+}
+
+.dark body {
+  color: #f4f0e8 !important;
+  background-color: #0c0d15 !important;
+}
+
+.dark .bg-paper {
+  background-color: #0c0d15 !important;
+}
+
+.dark .bg-paper-light {
+  background-color: #151624 !important;
+}
+
+.dark .bg-paper-card {
+  background-color: #131422 !important;
+}
+
+.dark .text-ink {
+  color: #f4f0e8 !important;
+}
+
+.dark .text-ink-muted {
+  color: #b2b5ce !important;
+}
+
+.dark .text-ink-light {
+  color: #8c8fb5 !important;
+}
+
+.dark .border-ink {
+  border-color: #3b3d5c !important;
+}
+
+.dark .border-ink\/10 {
+  border-color: rgba(244, 240, 232, 0.1) !important;
+}
+
+.dark .border-ink\/20 {
+  border-color: rgba(244, 240, 232, 0.2) !important;
+}
+
+.dark .shadow-comic {
+  box-shadow: 4px 4px 0px #2c2e47 !important;
+}
+
+.dark .shadow-comic-sm {
+  box-shadow: 2px 2px 0px #2c2e47 !important;
+}
+
+.dark .shadow-comic-md {
+  box-shadow: 6px 6px 0px #2c2e47 !important;
+}
+
+.dark .shadow-comic-lg {
+  box-shadow: 8px 8px 0px #2c2e47 !important;
+}
+
+.dark .comic-panel-base {
+  background-color: #131422 !important;
+  border-color: #3b3d5c !important;
+  box-shadow: 4px 4px 0px #2c2e47 !important;
+}
+
+.dark .comic-panel-base:hover {
+  box-shadow: 6px 6px 0px #2c2e47 !important;
+}
+
+.dark .comic-btn-action {
+  border-color: #3b3d5c !important;
+  box-shadow: 3px 3px 0px #2c2e47 !important;
+}
+
+.dark .halftone-overlay {
+  background-image: radial-gradient(#ffffff 0.75px, transparent 0.75px) !important;
+  opacity: 0.04 !important;
+}
+
+.dark .halftone-accent {
+  background-image: radial-gradient(circle, #ffffff 1.2px, transparent 1.2px) !important;
+  opacity: 0.08 !important;
+}
+
 html {
   scroll-behavior: smooth;
 }

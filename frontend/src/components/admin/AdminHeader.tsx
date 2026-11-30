@@ -3,6 +3,7 @@
 import React from 'react';
 import { Menu, LogOut, ExternalLink, ShieldCheck } from 'lucide-react';
 import { useAdminAuth } from './AdminAuthContext';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 interface HeaderProps {
   onToggleSidebar: () => void;
@@ -30,7 +31,9 @@ export const AdminHeader: React.FC<HeaderProps> = ({ onToggleSidebar, title }) =
         )}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 md:gap-3">
+        <ThemeToggle variant="minimal" />
+
         <a
           href="/"
           target="_blank"
