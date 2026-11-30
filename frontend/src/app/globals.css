@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #171827;
+  --ink-muted: #2e3048;
+  --paper: #f4f0e8;
+  --paper-light: #faf7f2;
+  --comic-yellow: #ffda79;
+  --comic-coral: #ff7185;
+  --comic-violet: #8d8bff;
+  --comic-cyan: #56ccf2;
+  --comic-mint: #6fcf97;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: #171827;
+  background-color: #f4f0e8;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Authentic Manga / Comic Halftone Texture */
+.halftone-overlay {
+  background-image: radial-gradient(#171827 0.75px, transparent 0.75px);
+  background-size: 8px 8px;
+  opacity: 0.06;
+}
+
+.halftone-accent {
+  background-image: radial-gradient(circle, #171827 1.2px, transparent 1.2px);
+  background-size: 6px 6px;
+  opacity: 0.12;
+}
+
+/* Comic Panel Base Styles */
+.comic-panel-base {
+  background-color: #ffffff;
+  border: 3px solid #171827;
+  box-shadow: 4px 4px 0px #171827;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.comic-panel-base:hover {
+  box-shadow: 6px 6px 0px #171827;
+}
+
+/* Comic Button State Transitions */
+.comic-btn-action {
+  border: 2.5px solid #171827;
+  box-shadow: 3px 3px 0px #171827;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.comic-btn-action:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0px #171827;
+}
+
+.comic-btn-action:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #171827;
+}
+
+/* Action Line Accents */
+.action-lines {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 8px,
+    rgba(23, 24, 39, 0.05) 8px,
+    rgba(23, 24, 39, 0.05) 9px
+  );
+}
+
+/* Selection Highlight */
+::selection {
+  background: #ffda79;
+  color: #171827;
+}
+
+/* Custom Editorial Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #ebe5d8;
+  border-left: 1.5px solid #171827;
+}
+::-webkit-scrollbar-thumb {
+  background: #171827;
+  border: 1.5px solid #f4f0e8;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ff7185;
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
