@@ -1,7 +1,20 @@
 import type { Metadata } from 'next';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { PublicChrome } from '@/components/layout/PublicChrome';
 import { JsonLd } from '@/components/shared/JsonLd';
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-heading',
+  display: 'swap',
+});
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://preetichikkali.dev';
 
@@ -80,15 +93,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className={`scroll-smooth ${inter.variable} ${plusJakartaSans.variable}`}>
       <head>
         <JsonLd />
       </head>
-      <body className="bg-paper text-ink selection:bg-comic-yellow selection:text-ink min-h-screen flex flex-col font-sans overflow-x-hidden">
+      <body className="bg-surface-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 selection:bg-brand-500 selection:text-white min-h-screen flex flex-col font-sans overflow-x-hidden transition-colors">
         {/* Accessible Skip Navigation Link */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-comic-yellow focus:text-ink focus:border-2 focus:border-ink focus:font-mono focus:font-bold focus:shadow-comic"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-brand-500 focus:text-white focus:rounded-xl focus:font-medium focus:shadow-soft-md"
         >
           Skip to main content
         </a>

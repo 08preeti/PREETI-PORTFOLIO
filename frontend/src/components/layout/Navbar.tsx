@@ -1,136 +1,178 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Layers, Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
-import { PrimaryButton } from '@/components/ui/Buttons';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { ScrollProgressBar } from '@/components/animations/ScrollProgressBar';
 
 const navItems = [
-  { label: 'Origin', href: '#about', chapter: '01' },
-  { label: 'Skills', href: '#skills', chapter: '02' },
-  { label: 'Case Files', href: '#projects', chapter: '03' },
-  { label: 'Story Arc', href: '#experience', chapter: '04' },
-  { label: 'Research', href: '#research', chapter: '05' },
-  { label: 'Contact', href: '#contact', chapter: '06' },
+  { label: 'About', href: '#about' },
+  { label: 'Skills', href: '#skills' },
+  { label: 'Projects', href: '#projects' },
+  { label: 'Experience', href: '#experience' },
+  { label: 'Research', href: '#research' },
+  { label: 'Contact', href: '#contact' },
 ];
 
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState('#about');
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    // Active section spy
+    const sectionIds = ['about', 'skills', 'projects', 'experience', 'research', 'contact'];
+    const handleIntersection = () => {
+      const scrollPosition = window.scrollY + 200;
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el) {
+          const top = el.offsetTop;
+          const height = el.offsetHeight;
+          if (scrollPosition >= top && scrollPosition < top + height) {
+            setActiveSection(`#${id}`);
+            break;
+          }
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleIntersection, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scroll', handleIntersection);
+    };
   }, []);
 
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
+    setActiveSection(href);
+    setMobileMenuOpen(false);
+    const target = document.querySelector(href);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 px-3 md:px-6 py-3 transition-all duration-200">
-      <div className="max-w-6xl mx-auto">
-        <nav
-          className={`bg-paper-card border-3 border-ink transition-shadow duration-200 px-4 md:px-6 py-3 flex items-center justify-between ${
-            scrolled ? 'shadow-comic-md' : 'shadow-comic'
-          }`}
-        >
-          {/* Brand Logo & Editorial Issue Tag */}
-          <a href="#" className="flex items-center gap-3 group select-none">
-            <div className="h-9 w-9 bg-comic-yellow border-2 border-ink shadow-comic-sm flex items-center justify-center transition-transform group-hover:-rotate-6">
-              <Layers className="h-5 w-5 text-ink" />
+    <>
+      <ScrollProgressBar />
+      <header
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+          scrolled
+            ? 'bg-white/85 dark:bg-gray-950/85 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-800 shadow-soft-xs py-3.5'
+            : 'bg-transparent py-5'
+        }`}
+      >
+        <div className="max-w-6xl mx-auto px-4 md:px-6 flex items-center justify-between">
+          {/* Logo / Monogram */}
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex items-center gap-2.5 group select-none"
+          >
+            <div className="w-8 h-8 rounded-xl bg-brand-500 text-white font-heading font-black text-xs flex items-center justify-center tracking-tight shadow-soft-xs group-hover:bg-brand-600 transition-colors">
+              PC
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-sans font-black tracking-tight text-ink text-base md:text-lg uppercase">
-                  PANELVERSE
+                <span className="font-heading font-bold tracking-tight text-gray-900 dark:text-gray-100 text-base">
+                  Preeti Chikkali
                 </span>
-                <span className="hidden sm:inline-block px-1.5 py-0.2 bg-comic-coral text-white text-[9px] font-mono font-bold border border-ink">
-                  VOL. 1
-                </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-500" />
               </div>
-              <span className="text-[10px] text-ink-muted block -mt-1 font-mono tracking-wider">
-                Preeti Chikkali
+              <span className="text-[11px] text-gray-500 dark:text-gray-400 block -mt-1 font-mono">
+                Full-Stack Engineer
               </span>
             </div>
           </a>
 
-          {/* Desktop Navigation Links */}
-          <div className="hidden lg:flex items-center space-x-1 xl:space-x-2">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="px-3 py-1.5 text-xs font-mono font-bold uppercase text-ink hover:text-comic-coral hover:bg-paper rounded transition-colors flex items-center gap-1"
-              >
-                <span className="text-[9px] text-ink-light opacity-60">{item.chapter}</span>
-                {item.label}
-              </a>
-            ))}
-          </div>
+          {/* Desktop Nav Items */}
+          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2 bg-gray-50/90 dark:bg-gray-900/80 border border-gray-200/80 dark:border-gray-800 rounded-full px-3 py-1.5 backdrop-blur-sm">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.href;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => handleNavClick(e, item.href)}
+                  className={`px-3 py-1 text-xs font-medium rounded-full transition-all ${
+                    isActive
+                      ? 'bg-white dark:bg-gray-800 text-brand-600 dark:text-brand-400 shadow-soft-xs font-semibold'
+                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-white/50 dark:hover:bg-gray-800/50'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
 
-          {/* Desktop CTA Button & Theme Toggle */}
-          <div className="hidden sm:flex items-center gap-2 md:gap-3">
-            <ThemeToggle />
+          {/* Right Action: Theme Toggle & Contact Button */}
+          <div className="hidden sm:flex items-center gap-2.5">
+            <ThemeToggle variant="modern" />
             <a
               href="#contact"
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-mono font-bold uppercase text-ink bg-comic-yellow border-2 border-ink shadow-comic-sm hover:shadow-comic hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 transition-all select-none"
+              onClick={(e) => handleNavClick(e, '#contact')}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-brand-500 text-white hover:bg-brand-600 shadow-soft-xs hover:shadow-soft-sm transition-all duration-200"
             >
-              <Sparkles className="w-3.5 h-3.5 text-ink" />
-              <span>Initiate Transmission</span>
+              <span>Get in Touch</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </a>
           </div>
 
-          {/* Mobile Actions: Theme Toggle & Hamburger */}
+          {/* Mobile Actions */}
           <div className="flex sm:hidden items-center gap-2">
-            <ThemeToggle />
+            <ThemeToggle variant="modern" />
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 text-ink bg-paper border-2 border-ink shadow-comic-sm hover:bg-comic-yellow transition-colors"
+              className="p-2 rounded-xl text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 transition-colors"
               aria-label="Toggle Navigation Menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
-        </nav>
-      </div>
+        </div>
 
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-x-3 top-20 z-50 bg-paper-card border-3 border-ink shadow-comic-lg p-5 animate-in fade-in slide-in-from-top-4 duration-200">
-          <div className="flex flex-col space-y-3">
-            <div className="pb-2 border-b-2 border-ink/10 flex items-center justify-between">
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-ink-muted">
-                Table of Contents
-              </span>
-              <span className="text-[10px] font-mono text-comic-coral font-bold">
-                *INDEX*
-              </span>
-            </div>
-
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between py-2 px-3 text-sm font-mono font-bold uppercase text-ink hover:bg-comic-yellow/30 border-b border-ink/10 transition-colors"
-              >
-                <span>{item.label}</span>
-                <span className="text-xs text-ink-light font-mono">ACT {item.chapter}</span>
-              </a>
-            ))}
-
-            <div className="pt-2 flex flex-col gap-2">
-              <a
-                href="#contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center py-2.5 text-xs font-mono font-bold uppercase text-ink bg-comic-yellow border-2 border-ink shadow-comic-sm"
-              >
-                Initiate Transmission
-              </a>
+        {/* Mobile Dropdown Drawer */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-b border-gray-200/80 dark:border-gray-800 bg-white/95 dark:bg-gray-950/95 backdrop-blur-md px-4 py-5 animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="flex flex-col space-y-2">
+              {navItems.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => handleNavClick(e, item.href)}
+                  className={`py-2.5 px-3 rounded-lg text-sm font-medium transition-colors ${
+                    activeSection === item.href
+                      ? 'bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-brand-400 font-semibold'
+                      : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              ))}
+              <div className="pt-3 border-t border-gray-100 dark:border-gray-800">
+                <a
+                  href="#contact"
+                  onClick={(e) => handleNavClick(e, '#contact')}
+                  className="w-full text-center py-2.5 text-xs font-semibold rounded-xl bg-brand-500 text-white block shadow-soft-xs"
+                >
+                  Get in Touch
+                </a>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </header>
+        )}
+      </header>
+    </>
   );
 };

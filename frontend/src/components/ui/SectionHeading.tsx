@@ -1,12 +1,14 @@
 'use client';
 
 import React from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 
 interface SectionHeadingProps {
-  chapter: string;
+  chapter?: string;
   title: string;
   subtitle?: string;
   soundEffect?: string;
+  badge?: string;
   align?: 'left' | 'center';
   className?: string;
 }
@@ -15,40 +17,81 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
   chapter,
   title,
   subtitle,
-  soundEffect,
+  badge,
   align = 'left',
   className = '',
 }) => {
+  const shouldReduceMotion = useReducedMotion();
+  const label = badge || chapter;
+
+  if (shouldReduceMotion) {
+    return (
+      <div
+        className={`mb-12 md:mb-16 ${
+          align === 'center' ? 'text-center mx-auto' : 'text-left'
+        } ${className}`}
+      >
+        {label && (
+          <span className="inline-block text-xs font-mono font-semibold uppercase tracking-widest text-brand-500 dark:text-brand-400 mb-2">
+            {label}
+          </span>
+        )}
+        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 dark:text-gray-50 font-heading">
+          {title}
+        </h2>
+        <div
+          className={`h-1 w-14 bg-brand-500 rounded-full my-3.5 ${
+            align === 'center' ? 'mx-auto' : ''
+          }`}
+        />
+        {subtitle && (
+          <p className="text-sm md:text-base text-gray-600 dark:text-gray-400 max-w-2xl leading-relaxed font-normal">
+            {subtitle}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div
-      className={`mb-12 relative ${
+      className={`mb-10 md:mb-14 ${
         align === 'center' ? 'text-center mx-auto' : 'text-left'
       } ${className}`}
     >
-      {/* Chapter Marker */}
-      <div className={`flex items-center gap-2 mb-2 ${align === 'center' ? 'justify-center' : ''}`}>
-        <span className="inline-block px-2.5 py-0.5 text-[11px] font-mono font-bold tracking-widest text-ink bg-comic-yellow border-2 border-ink shadow-comic-sm">
-          {chapter}
-        </span>
-        {soundEffect && (
-          <span className="text-xs font-black text-comic-coral font-mono tracking-wider animate-pulse">
-            {soundEffect}
+      {/* Category / Chapter Label */}
+      {label && (
+        <div className="mb-2.5">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium tracking-wider text-brand-600 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/40 border border-brand-200/60 dark:border-brand-800/40">
+            <span className="w-1.5 h-1.5 rounded-full bg-brand-500" />
+            {label}
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* Main Comic Heading with Ink Drop Shadow */}
-      <div className="relative inline-block">
-        <h2 className="text-3xl md:text-5xl font-black tracking-tight text-ink uppercase font-sans">
-          {title}
-        </h2>
-        {/* Comic underline highlight */}
-        <div className="h-2 w-full bg-comic-coral border-2 border-ink -mt-1 md:-mt-2 relative -z-10 shadow-comic-sm" />
-      </div>
+      {/* Main Heading */}
+      <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 dark:text-gray-50 font-heading">
+        {title}
+      </h2>
+
+      {/* Horizontal Drawing Accent Line */}
+      <motion.div
+        initial={{ width: 0, opacity: 0 }}
+        whileInView={{ width: 56, opacity: 1 }}
+        viewport={{ once: false, amount: 0.3 }}
+        transition={{ duration: 0.6, delay: 0.1 }}
+        className={`h-1 bg-gradient-to-r from-brand-500 to-indigo-400 rounded-full my-3.5 ${
+          align === 'center' ? 'mx-auto' : ''
+        }`}
+      />
 
       {/* Narrative Subtitle */}
       {subtitle && (
-        <p className="mt-3 text-sm md:text-base text-ink-muted font-medium max-w-2xl leading-relaxed">
+        <p
+          className={`text-sm md:text-base text-gray-600 dark:text-gray-400 max-w-2xl leading-relaxed font-normal ${
+            align === 'center' ? 'mx-auto' : ''
+          }`}
+        >
           {subtitle}
         </p>
       )}
