@@ -255,3 +255,5 @@ npm run build
 - [x] Custom comic-styled 404 (`not-found.tsx`) and Error Boundary (`error.tsx`).
 - [x] Keyboard navigation with accessible skip links (`#main-content`).
 - [x] Graceful shutdown handling (`SIGTERM`/`SIGINT`) for cloud container environments.
+
+Name - Preeti Iranna Chikkali 
