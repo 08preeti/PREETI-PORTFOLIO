@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { verifyAdmin } from '../middleware/auth.middleware.js';
-import { uploadMiddleware } from '../middleware/upload.js';
+import { handleImageUploadFields } from '../middleware/upload.js';
 import {
   getDashboardStats,
   getAdminProfile,
@@ -28,6 +28,7 @@ import {
   updateAdminSection,
   reorderAdminSections,
   getAdminAssets,
+  getAssetUsage,
   uploadAsset,
   deleteAsset,
   getAdminSiteSettings,
@@ -123,7 +124,8 @@ router.patch('/sections/reorder', reorderAdminSections);
 
 // Asset Manager & Image Upload
 router.get('/assets', getAdminAssets);
-router.post('/assets', uploadMiddleware.single('image'), uploadAsset);
+router.get('/assets/:id/usage', getAssetUsage);
+router.post('/assets', handleImageUploadFields, uploadAsset);
 router.delete('/assets/:id', deleteAsset);
 
 // SEO & Global Site Settings

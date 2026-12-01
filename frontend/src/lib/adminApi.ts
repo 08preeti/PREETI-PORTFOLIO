@@ -62,6 +62,12 @@ export interface SectionConfig {
   isVisible: boolean;
 }
 
+export interface AssetUsageRef {
+  type: string;
+  id: string;
+  label: string;
+}
+
 export interface Asset {
   _id: string;
   title: string;
@@ -69,8 +75,12 @@ export interface Asset {
   publicId: string;
   format: string;
   bytes: number;
+  width?: number;
+  height?: number;
   folder: string;
+  mimeType?: string;
   tags: string[];
+  usedIn?: AssetUsageRef[];
   createdAt: string;
 }
 
@@ -360,18 +370,28 @@ export const adminApi = {
   },
 
   // Asset Manager
-  getAssets: async () => {
+  getAssets: async (): Promise<Asset[]> => {
     const { data } = await adminClient.get('/admin/assets');
     return data.data !== undefined ? data.data : data;
   },
-  uploadAsset: async (formData: FormData) => {
+  getAssetUsage: async (id: string) => {
+    const { data } = await adminClient.get(`/admin/assets/${id}/usage`);
+    return data.data !== undefined ? data.data : data;
+  },
+  uploadAsset: async (formData: FormData, onProgress?: (percent: number) => void) => {
     const { data } = await adminClient.post('/admin/assets', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60000,
+      onUploadProgress: (evt) => {
+        if (onProgress && evt.total) {
+          onProgress(Math.round((evt.loaded * 100) / evt.total));
+        }
+      },
     });
     return data;
   },
-  deleteAsset: async (id: string) => {
-    const { data } = await adminClient.delete(`/admin/assets/${id}`);
+  deleteAsset: async (id: string, force = false) => {
+    const { data } = await adminClient.delete(`/admin/assets/${id}${force ? '?force=true' : ''}`);
     return data;
   },
 

@@ -14,6 +14,7 @@ export interface ProjectItem {
   highlights: string[];
   githubUrl: string;
   liveUrl: string;
+  thumbnailUrl?: string;
   accentColor: string;
 }
 
@@ -26,6 +27,7 @@ export interface ExperienceItem {
   summary: string;
   achievements: string[];
   technologies: string[];
+  imageUrl?: string;
 }
 
 export interface PublicationItem {
@@ -35,7 +37,9 @@ export interface PublicationItem {
   venue: string;
   abstract: string;
   doi?: string;
+  url?: string;
   tags: string[];
+  imageUrl?: string;
 }
 
 export interface SkillCategory {

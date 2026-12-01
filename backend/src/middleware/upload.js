@@ -1,36 +1,62 @@
 import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
 
-const uploadDir = 'uploads';
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+export const ALLOWED_IMAGE_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/svg+xml',
+  'image/gif',
+];
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `asset-${uniqueSuffix}${ext}`);
-  },
-});
+export const MAX_IMAGE_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+
+// Memory storage avoids relying on ephemeral local server filesystems in production
+const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'image/gif'];
-  if (allowedTypes.includes(file.mimetype)) {
+  if (ALLOWED_IMAGE_MIME_TYPES.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Invalid file type. Only JPEG, PNG, WEBP, SVG, and GIF are allowed.'), false);
+    const err = new Error('Invalid file type. Only JPEG, PNG, WEBP, SVG, and GIF images are allowed.');
+    err.statusCode = 400;
+    cb(err, false);
   }
 };
 
 export const uploadMiddleware = multer({
   storage,
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB max
+    fileSize: MAX_IMAGE_FILE_SIZE_BYTES,
   },
   fileFilter,
 });
+
+// Middleware supporting both "image" and "file" multipart field names cleanly with 400 error handling
+export const handleImageUploadFields = (req, res, next) => {
+  const handler = uploadMiddleware.fields([
+    { name: 'image', maxCount: 1 },
+    { name: 'file', maxCount: 1 },
+  ]);
+
+  handler(req, res, (err) => {
+    if (!err) return next();
+
+    if (err instanceof multer.MulterError) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({
+          success: false,
+          message: 'File size exceeds the maximum 5MB limit.',
+        });
+      }
+      return res.status(400).json({
+        success: false,
+        message: `Upload error: ${err.message}`,
+      });
+    }
+
+    return res.status(err.statusCode || 400).json({
+      success: false,
+      message: err.message || 'Invalid image upload.',
+    });
+  });
+};

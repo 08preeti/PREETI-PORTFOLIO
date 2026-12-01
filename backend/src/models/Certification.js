@@ -32,6 +32,11 @@ const CertificationSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    imageUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     order: {
       type: Number,
       default: 0,

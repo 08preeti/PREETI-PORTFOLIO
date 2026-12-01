@@ -5,6 +5,7 @@ import { Plus, Pencil, Trash2, Eye, EyeOff, Award, ExternalLink } from 'lucide-r
 import { adminApi } from '@/lib/adminApi';
 import { useToast } from '@/components/admin/AdminToast';
 import { AdminConfirmDialog } from '@/components/admin/AdminConfirmDialog';
+import { ImageUploadField } from '@/components/admin/ImageUploadField';
 
 export default function AdminCertificationsPage() {
   const [certifications, setCertifications] = useState<any[]>([]);
@@ -21,6 +22,7 @@ export default function AdminCertificationsPage() {
     expiryDate: 'No Expiration',
     credentialId: '',
     credentialUrl: '',
+    imageUrl: '',
     isVisible: true,
   };
   const [formState, setFormState] = useState<any>(emptyCert);
@@ -125,7 +127,15 @@ export default function AdminCertificationsPage() {
             >
               <div className="space-y-1.5 flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <Award className="w-4 h-4 text-indigo-400 shrink-0" />
+                  {cert.imageUrl ? (
+                    <img
+                      src={cert.imageUrl}
+                      alt={cert.name}
+                      className="w-8 h-8 rounded-md object-cover border border-zinc-800 shrink-0"
+                    />
+                  ) : (
+                    <Award className="w-4 h-4 text-indigo-400 shrink-0" />
+                  )}
                   <h3 className="text-sm font-semibold text-zinc-100 truncate">{cert.name}</h3>
                 </div>
 
@@ -258,6 +268,15 @@ export default function AdminCertificationsPage() {
                   className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-zinc-100 focus:outline-none focus:border-indigo-500"
                 />
               </div>
+
+              <ImageUploadField
+                label="Certificate Image / Badge (Optional)"
+                value={formState.imageUrl || ''}
+                onChange={(url) => setFormState({ ...formState, imageUrl: url })}
+                folder="certifications"
+                aspectClass="aspect-video max-w-xs"
+                helperText="Optional certificate scan or issuer badge"
+              />
 
               <div className="flex items-center gap-2 pt-1">
                 <input

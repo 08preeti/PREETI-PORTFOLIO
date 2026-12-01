@@ -51,6 +51,11 @@ const ExperienceSchema = new mongoose.Schema(
         trim: true,
       },
     ],
+    imageUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     order: {
       type: Number,
       default: 0,

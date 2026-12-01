@@ -5,6 +5,7 @@ import { Plus, Pencil, Trash2, Eye, EyeOff, Briefcase, Calendar, MapPin } from '
 import { adminApi } from '@/lib/adminApi';
 import { useToast } from '@/components/admin/AdminToast';
 import { AdminConfirmDialog } from '@/components/admin/AdminConfirmDialog';
+import { ImageUploadField } from '@/components/admin/ImageUploadField';
 
 export default function AdminExperiencePage() {
   const [experience, setExperience] = useState<any[]>([]);
@@ -22,6 +23,7 @@ export default function AdminExperiencePage() {
     summary: '',
     achievements: '',
     technologies: '',
+    imageUrl: '',
     isCurrent: false,
     isVisible: true,
   };
@@ -142,6 +144,13 @@ export default function AdminExperiencePage() {
             >
               <div className="space-y-2 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
+                  {exp.imageUrl && (
+                    <img
+                      src={exp.imageUrl}
+                      alt={exp.company}
+                      className="w-8 h-8 rounded-lg object-cover border border-zinc-800 shrink-0"
+                    />
+                  )}
                   <h3 className="text-base font-semibold text-zinc-100">{exp.role}</h3>
                   <span className="text-xs font-mono font-bold text-indigo-400">
                     @ {exp.company}
@@ -293,6 +302,16 @@ export default function AdminExperiencePage() {
                   className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-zinc-100 focus:outline-none focus:border-indigo-500"
                 />
               </div>
+
+              <ImageUploadField
+                label="Company Logo / Visual (Optional)"
+                value={formState.imageUrl || ''}
+                onChange={(url) => setFormState({ ...formState, imageUrl: url })}
+                folder="experience"
+                aspectClass="aspect-video max-w-xs"
+                objectFit="contain"
+                helperText="Optional company logo or milestone visual"
+              />
 
               <div className="flex items-center gap-6 pt-1">
                 <label className="flex items-center gap-2 cursor-pointer">

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Globe, Save, Search, Share2, Sparkles, AlertCircle } from 'lucide-react';
 import { adminApi, SiteSettings } from '@/lib/adminApi';
 import { useToast } from '@/components/admin/AdminToast';
+import { ImageUploadField } from '@/components/admin/ImageUploadField';
 
 export default function SeoManagerPage() {
   const { showToast } = useToast();
@@ -208,17 +209,13 @@ export default function SeoManagerPage() {
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">Social Preview Image URL</label>
-              <input
-                type="text"
-                value={settings.ogImage}
-                onChange={(e) => setSettings({ ...settings, ogImage: e.target.value })}
-                placeholder="/og-image.jpg or https://..."
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
-              />
-              <p className="mt-1 text-[11px] text-zinc-500">Suggested resolution: 1200 x 630 pixels</p>
-            </div>
+            <ImageUploadField
+              label="Social Preview Image (1200 x 630)"
+              value={settings.ogImage || ''}
+              onChange={(url) => setSettings({ ...settings, ogImage: url })}
+              folder="general"
+              helperText="Suggested resolution: 1200 x 630 pixels"
+            />
           </div>
         </form>
 

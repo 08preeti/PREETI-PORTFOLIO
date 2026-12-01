@@ -35,7 +35,19 @@ const AssetSchema = new mongoose.Schema(
     },
     folder: {
       type: String,
-      default: 'panelverse',
+      default: 'general',
+      trim: true,
+      lowercase: true,
+    },
+    mimeType: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    resourceType: {
+      type: String,
+      default: 'image',
+      trim: true,
     },
     tags: [{ type: String, trim: true }],
   },

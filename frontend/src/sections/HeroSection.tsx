@@ -1,12 +1,35 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { Github, Linkedin, Mail, FileText, Code2, ArrowRight } from 'lucide-react';
 import { portfolioData } from '@/lib/data';
+import { ProfileData } from '@/types';
 
-export const HeroSection: React.FC = () => {
-  const { profile } = portfolioData;
+interface HeroSectionProps {
+  profileData?: ProfileData | null;
+}
+
+export const HeroSection: React.FC<HeroSectionProps> = ({ profileData }) => {
+  const fallback = portfolioData.profile;
+  const profile = {
+    ...fallback,
+    ...(profileData || {}),
+    socials: { ...fallback.socials, ...(profileData?.socials || {}) },
+    stats:
+      profileData?.stats && profileData.stats.length > 0
+        ? profileData.stats
+        : fallback.stats,
+  };
+
+  const [avatarError, setAvatarError] = useState(false);
+  const avatarSrc =
+    profile.avatarUrl &&
+    profile.avatarUrl !== '/images/avatar-placeholder.svg' &&
+    !avatarError
+      ? profile.avatarUrl
+      : '';
+
   const heroRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -15,7 +38,7 @@ export const HeroSection: React.FC = () => {
     offset: ['start start', 'end start'],
   });
 
-  // Exact scroll-linked parallax behavior from reference Hero.jsx
+  // Scroll-linked parallax behavior matching reference Hero.jsx
   const textMove = useTransform(scrollYProgress, [0, 1], prefersReducedMotion ? [0, 0] : [0, -180]);
   const imageMove = useTransform(scrollYProgress, [0, 1], prefersReducedMotion ? [0, 0] : [0, 180]);
   const imageRotate = useTransform(scrollYProgress, [0, 1], prefersReducedMotion ? [0, 0] : [0, 8]);
@@ -32,7 +55,7 @@ export const HeroSection: React.FC = () => {
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[380px] bg-gradient-to-tr from-brand-500/12 via-indigo-500/8 to-transparent blur-[120px] rounded-full pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-4 md:px-6 w-full grid md:grid-cols-12 gap-10 lg:gap-8 items-center relative z-10">
-        {/* LEFT CONTENT with horizontal scroll parallax & staggered mount animation */}
+        {/* LEFT CONTENT */}
         <motion.div
           style={{
             x: textMove,
@@ -51,7 +74,7 @@ export const HeroSection: React.FC = () => {
             className="inline-flex items-center gap-2 bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200/80 dark:border-brand-800/80 px-4 py-1.5 rounded-full text-xs font-mono font-semibold uppercase tracking-wider shadow-soft-xs"
           >
             <Code2 className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
-            <span>Available for Engineering Roles</span>
+            <span>{profile.status || 'Available for Engineering Roles'}</span>
           </motion.div>
 
           {/* Main Display Heading */}
@@ -63,15 +86,15 @@ export const HeroSection: React.FC = () => {
           >
             Hi, I&apos;m{' '}
             <span className="bg-gradient-to-r from-brand-600 to-indigo-600 bg-clip-text text-transparent">
-              Preeti Chikkali
+              {profile.name}
             </span>
             .
             <span className="block text-xl sm:text-2xl lg:text-3xl font-semibold text-gray-700 dark:text-gray-300 mt-3">
-              Full-Stack Developer
+              {profile.title}
             </span>
           </motion.h1>
 
-          {/* Intro Quote-Styled Paragraph matching reference border-l-4 */}
+          {/* Intro Paragraph */}
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, x: -80 }}
             animate={{ opacity: 1, x: 0 }}
@@ -81,7 +104,7 @@ export const HeroSection: React.FC = () => {
             Building robust, scalable web applications and high-performance APIs. Sandip University B.Tech CSE (8.46 CGPA), published researcher, with experience across 4 internships.
           </motion.p>
 
-          {/* CTA Buttons matching reference hover dynamics */}
+          {/* CTA Buttons */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
@@ -105,7 +128,7 @@ export const HeroSection: React.FC = () => {
             <motion.a
               whileHover={{ y: -3, scale: 1.02 }}
               whileTap={{ scale: 0.96 }}
-              href="/preeti-chikkali-resume.pdf"
+              href={profile.resumeUrl || '/preeti-chikkali-resume.pdf'}
               target="_blank"
               rel="noopener noreferrer"
               className="px-7 py-3.5 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 font-semibold text-sm rounded-xl border border-gray-200 dark:border-gray-800 hover:border-brand-300 dark:hover:border-brand-700 shadow-soft-xs hover:shadow-soft-md transition-all duration-200 inline-flex items-center gap-2"
@@ -153,7 +176,7 @@ export const HeroSection: React.FC = () => {
           </motion.div>
         </motion.div>
 
-        {/* RIGHT VISUAL SECTION with opposite scroll parallax, scale & rotation */}
+        {/* RIGHT VISUAL SECTION */}
         <motion.div
           style={{
             x: imageMove,
@@ -167,20 +190,30 @@ export const HeroSection: React.FC = () => {
           className="md:col-span-6 flex justify-center"
         >
           <div className="relative w-full max-w-md">
-            {/* Ambient Glow Accent matching reference right orb */}
             <div className="absolute -top-8 -right-8 w-36 h-36 bg-brand-500 rounded-full blur-3xl opacity-25 pointer-events-none" />
 
-            {/* Clean Modern Profile Dossier Card */}
             <div className="relative bg-white dark:bg-gray-900 border border-gray-200/90 dark:border-gray-800 rounded-3xl p-7 shadow-soft-lg transition-all duration-500 hover:border-brand-300 dark:hover:border-brand-700/60 overflow-hidden">
-              {/* Top Bar */}
+              {/* Top Bar with Optional Uploaded Avatar */}
               <div className="flex items-center justify-between pb-5 border-b border-gray-100 dark:border-gray-800/80 mb-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 text-white font-heading font-black text-base flex items-center justify-center shadow-soft-sm">
-                    PC
-                  </div>
+                  {avatarSrc ? (
+                    <div className="w-12 h-12 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 shadow-soft-sm shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={avatarSrc}
+                        alt={profile.name}
+                        onError={() => setAvatarError(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 text-white font-heading font-black text-base flex items-center justify-center shadow-soft-sm shrink-0">
+                      PC
+                    </div>
+                  )}
                   <div>
                     <h3 className="font-heading font-bold text-base text-gray-900 dark:text-gray-100 leading-snug">
-                      Preeti Chikkali
+                      {profile.name}
                     </h3>
                     <p className="text-xs text-brand-600 dark:text-brand-400 font-mono">
                       Full-Stack Software Engineer
@@ -232,7 +265,6 @@ export const HeroSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Subtle Floating Accent Badge matching reference top-right rotated badge */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, x: 80 }}
               animate={{ opacity: 1, x: 0 }}

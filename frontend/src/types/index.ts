@@ -43,6 +43,7 @@ export interface EducationData {
   grade?: string;
   description?: string;
   highlights?: string[];
+  imageUrl?: string;
   order: number;
 }
 
@@ -85,6 +86,7 @@ export interface ExperienceData {
   summary: string;
   achievements: string[];
   technologies: string[];
+  imageUrl?: string;
   order: number;
 }
 
@@ -99,6 +101,7 @@ export interface PublicationData {
   url?: string;
   doi?: string;
   tags: string[];
+  imageUrl?: string;
   order: number;
 }
 
@@ -110,6 +113,7 @@ export interface CertificationData {
   expiryDate?: string;
   credentialId?: string;
   credentialUrl?: string;
+  imageUrl?: string;
   order: number;
 }
 

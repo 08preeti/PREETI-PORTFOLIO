@@ -5,6 +5,7 @@ import { Plus, Pencil, Trash2, Eye, EyeOff, BookOpen, ExternalLink } from 'lucid
 import { adminApi } from '@/lib/adminApi';
 import { useToast } from '@/components/admin/AdminToast';
 import { AdminConfirmDialog } from '@/components/admin/AdminConfirmDialog';
+import { ImageUploadField } from '@/components/admin/ImageUploadField';
 
 export default function AdminPublicationsPage() {
   const [publications, setPublications] = useState<any[]>([]);
@@ -23,6 +24,7 @@ export default function AdminPublicationsPage() {
     url: '',
     doi: '',
     tags: '',
+    imageUrl: '',
     isVisible: true,
   };
   const [formState, setFormState] = useState<any>(emptyPub);
@@ -142,6 +144,13 @@ export default function AdminPublicationsPage() {
             >
               <div className="space-y-2 flex-1">
                 <div className="flex items-center gap-2">
+                  {pub.imageUrl && (
+                    <img
+                      src={pub.imageUrl}
+                      alt={pub.title}
+                      className="w-10 h-8 rounded-md object-cover border border-zinc-800 shrink-0"
+                    />
+                  )}
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-indigo-400 font-bold">
                     {pub.year}
                   </span>
@@ -294,6 +303,15 @@ export default function AdminPublicationsPage() {
                   className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-zinc-100 focus:outline-none focus:border-indigo-500"
                 />
               </div>
+
+              <ImageUploadField
+                label="Publication Cover / Diagram (Optional)"
+                value={formState.imageUrl || ''}
+                onChange={(url) => setFormState({ ...formState, imageUrl: url })}
+                folder="publications"
+                aspectClass="aspect-video max-w-xs"
+                helperText="Optional paper cover or system architecture figure"
+              />
 
               <div className="flex items-center gap-2 pt-1">
                 <input

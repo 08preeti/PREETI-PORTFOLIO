@@ -7,7 +7,7 @@ import { Admin } from '../models/Admin.js';
 dotenv.config();
 
 export const createAdmin = async () => {
-  const email = process.env.ADMIN_EMAIL;
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
 
   if (!email || !password) {
@@ -23,7 +23,7 @@ export const createAdmin = async () => {
   }
 
   try {
-    const existingAdmin = await Admin.findOne({ email: email.toLowerCase() });
+    const existingAdmin = await Admin.findOne({ email });
 
     if (existingAdmin) {
       console.log(`ℹ️ Administrator account already exists for ${email}. Preserving existing credentials.`);
@@ -34,8 +34,8 @@ export const createAdmin = async () => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     await Admin.create({
-      email: email.toLowerCase(),
-      password: hashedPassword,
+      email,
+      passwordHash: hashedPassword,
       role: 'superadmin',
     });
 

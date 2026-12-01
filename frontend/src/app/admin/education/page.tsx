@@ -5,6 +5,7 @@ import { Plus, Pencil, Trash2, Eye, EyeOff, GraduationCap } from 'lucide-react';
 import { adminApi } from '@/lib/adminApi';
 import { useToast } from '@/components/admin/AdminToast';
 import { AdminConfirmDialog } from '@/components/admin/AdminConfirmDialog';
+import { ImageUploadField } from '@/components/admin/ImageUploadField';
 
 export default function AdminEducationPage() {
   const [education, setEducation] = useState<any[]>([]);
@@ -23,6 +24,7 @@ export default function AdminEducationPage() {
     grade: 'First Class with Distinction',
     description: '',
     highlights: '',
+    imageUrl: '',
     isVisible: true,
   };
   const [formState, setFormState] = useState<any>(emptyEdu);
@@ -138,6 +140,13 @@ export default function AdminEducationPage() {
             >
               <div className="space-y-1.5 flex-1">
                 <div className="flex items-center gap-2">
+                  {edu.imageUrl && (
+                    <img
+                      src={edu.imageUrl}
+                      alt={edu.institution}
+                      className="w-8 h-8 rounded-lg object-cover border border-zinc-800 shrink-0"
+                    />
+                  )}
                   <h3 className="text-base font-semibold text-zinc-100">{edu.degree}</h3>
                   <span className="text-xs font-mono text-indigo-400">
                     in {edu.fieldOfStudy}
@@ -277,6 +286,16 @@ export default function AdminEducationPage() {
                   className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-zinc-100 focus:outline-none focus:border-indigo-500 resize-none"
                 />
               </div>
+
+              <ImageUploadField
+                label="Institution Logo / Badge (Optional)"
+                value={formState.imageUrl || ''}
+                onChange={(url) => setFormState({ ...formState, imageUrl: url })}
+                folder="education"
+                aspectClass="aspect-video max-w-xs"
+                objectFit="contain"
+                helperText="Optional university crest or campus badge"
+              />
 
               <div className="flex items-center gap-2 pt-1">
                 <input

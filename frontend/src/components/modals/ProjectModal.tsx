@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ExternalLink, Github, CheckCircle2, Layers, Cpu } from 'lucide-react';
+import { X, ExternalLink, Github, CheckCircle2 } from 'lucide-react';
 import { ProjectItem } from '@/lib/data';
 
 interface ProjectModalProps {
@@ -12,7 +12,15 @@ interface ProjectModalProps {
 }
 
 export const ProjectModal: React.FC<ProjectModalProps> = ({ open, project, onClose }) => {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [project?.thumbnailUrl]);
+
   if (!open || !project) return null;
+
+  const hasCover = Boolean(project.thumbnailUrl && !imgError);
 
   return (
     <AnimatePresence>
@@ -45,6 +53,19 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ open, project, onClo
               <X className="w-5 h-5" />
             </button>
           </div>
+
+          {/* Optional Uploaded Project Cover Image */}
+          {hasCover && (
+            <div className="mb-6 aspect-video w-full overflow-hidden rounded-2xl border border-gray-100 dark:border-gray-800 bg-gray-100 dark:bg-gray-800">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={project.thumbnailUrl}
+                alt={project.title}
+                onError={() => setImgError(true)}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
 
           {/* Description */}
           <div className="mb-6">

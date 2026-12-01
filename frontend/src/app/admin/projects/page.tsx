@@ -17,6 +17,7 @@ import {
 import { adminApi } from '@/lib/adminApi';
 import { useToast } from '@/components/admin/AdminToast';
 import { AdminConfirmDialog } from '@/components/admin/AdminConfirmDialog';
+import { ImageUploadField } from '@/components/admin/ImageUploadField';
 
 export default function AdminProjectsPage() {
   const [projects, setProjects] = useState<any[]>([]);
@@ -38,6 +39,7 @@ export default function AdminProjectsPage() {
     highlights: '',
     githubUrl: '',
     liveUrl: '',
+    thumbnailUrl: '',
     featured: false,
     isVisible: true,
   };
@@ -237,19 +239,30 @@ export default function AdminProjectsPage() {
                   </div>
 
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold text-zinc-100">{proj.title}</h3>
-                      <span className="px-2 py-0.5 text-[10px] rounded bg-zinc-800 text-zinc-300 font-mono">
-                        {proj.category}
-                      </span>
-                      {proj.featured && (
-                        <span className="px-1.5 py-0.5 text-[10px] rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1">
-                          <Star className="w-2.5 h-2.5 fill-current" />
-                          Featured
-                        </span>
+                    <div className="flex items-center gap-3">
+                      {proj.thumbnailUrl && (
+                        <img
+                          src={proj.thumbnailUrl}
+                          alt={proj.title}
+                          className="w-12 h-9 rounded-md object-cover border border-zinc-800 shrink-0"
+                        />
                       )}
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-sm font-semibold text-zinc-100">{proj.title}</h3>
+                          <span className="px-2 py-0.5 text-[10px] rounded bg-zinc-800 text-zinc-300 font-mono">
+                            {proj.category}
+                          </span>
+                          {proj.featured && (
+                            <span className="px-1.5 py-0.5 text-[10px] rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1">
+                              <Star className="w-2.5 h-2.5 fill-current" />
+                              Featured
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-zinc-400 mt-1 line-clamp-1">{proj.tagline}</p>
+                      </div>
                     </div>
-                    <p className="text-xs text-zinc-400 mt-1 line-clamp-1">{proj.tagline}</p>
 
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {Array.isArray(proj.technologies) &&
@@ -354,6 +367,14 @@ export default function AdminProjectsPage() {
                   className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-zinc-100 focus:outline-none focus:border-indigo-500"
                 />
               </div>
+
+              <ImageUploadField
+                label="Project Cover Image (Optional)"
+                value={formState.thumbnailUrl || ''}
+                onChange={(url) => setFormState({ ...formState, thumbnailUrl: url })}
+                folder="projects"
+                helperText="Recommended 16:9 cover screenshot or banner (JPG, PNG, WEBP up to 5MB)"
+              />
 
               <div>
                 <label className="block text-zinc-400 mb-1">Detailed Description *</label>

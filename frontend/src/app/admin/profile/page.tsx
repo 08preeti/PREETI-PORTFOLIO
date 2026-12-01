@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Save, User, RefreshCw } from 'lucide-react';
 import { adminApi } from '@/lib/adminApi';
 import { useToast } from '@/components/admin/AdminToast';
+import { ImageUploadField } from '@/components/admin/ImageUploadField';
 
 export default function AdminProfilePage() {
   const [profile, setProfile] = useState<any>(null);
@@ -135,6 +136,15 @@ export default function AdminProfilePage() {
               className="w-full px-3 py-2 text-xs bg-zinc-950 border border-zinc-800 rounded-lg text-zinc-100 focus:outline-none focus:border-indigo-500 resize-none"
             />
           </div>
+
+          <ImageUploadField
+            label="Profile Portrait / Avatar (Optional)"
+            value={profile?.avatarUrl && profile.avatarUrl !== '/images/avatar-placeholder.svg' ? profile.avatarUrl : ''}
+            onChange={(url) => setProfile({ ...profile, avatarUrl: url })}
+            folder="profile"
+            aspectClass="aspect-square max-w-[200px]"
+            helperText="Displayed cleanly in the Hero dossier card when set"
+          />
         </div>
 
         {/* Contact Coordinates */}

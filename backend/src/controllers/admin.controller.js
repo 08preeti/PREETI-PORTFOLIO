@@ -18,6 +18,12 @@ import {
 import { initialSeedData } from '../data/seedData.js';
 import { emailService } from '../services/email.service.js';
 import { DEFAULT_TEMPLATES } from '../config/emailTemplates.js';
+import {
+  uploadBufferToCloudinary,
+  deleteFromCloudinary,
+  sanitizeFolderName,
+} from '../services/cloudinary.service.js';
+import { buildAssetUsageMap, findAssetReferences } from '../services/assetUsage.service.js';
 
 const isDBConnected = () => mongoose.connection.readyState === 1;
 
@@ -749,8 +755,17 @@ export const reorderAdminSections = async (req, res, next) => {
 export const getAdminAssets = async (req, res, next) => {
   try {
     if (isDBConnected()) {
-      const assets = await Asset.find().sort({ createdAt: -1 });
-      return res.status(200).json({ success: true, data: assets });
+      const [assets, usageMap] = await Promise.all([
+        Asset.find().sort({ createdAt: -1 }).lean(),
+        buildAssetUsageMap(),
+      ]);
+
+      const enriched = assets.map((asset) => ({
+        ...asset,
+        usedIn: usageMap.get(asset.url) || [],
+      }));
+
+      return res.status(200).json({ success: true, data: enriched });
     }
     res.status(200).json({ success: true, data: memoryStore.assets });
   } catch (e) {
@@ -758,48 +773,76 @@ export const getAdminAssets = async (req, res, next) => {
   }
 };
 
+export const getAssetUsage = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!isDBConnected()) {
+      return res.status(200).json({ success: true, data: { references: [] } });
+    }
+    const asset = await Asset.findById(id).lean();
+    if (!asset) {
+      return res.status(404).json({ success: false, message: 'Asset not found' });
+    }
+    const references = await findAssetReferences(asset.url);
+    return res.status(200).json({ success: true, data: { assetId: id, url: asset.url, references } });
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const uploadAsset = async (req, res, next) => {
   try {
-    if (!req.file) {
-      return res.status(400).json({ success: false, message: 'No image file uploaded' });
+    const uploadedFile =
+      req.file || req.files?.image?.[0] || req.files?.file?.[0];
+
+    if (!uploadedFile) {
+      return res.status(400).json({
+        success: false,
+        message: 'No image file uploaded. Please attach an image under "image" or "file".',
+      });
     }
 
-    const { title = req.file.originalname, folder = 'panelverse' } = req.body;
-    let url = `/uploads/${req.file.filename || req.file.originalname}`;
-    let publicId = `local-${Date.now()}`;
+    const rawTitle = req.body?.title || uploadedFile.originalname.replace(/\.[^/.]+$/, '');
+    const title = String(rawTitle || 'Untitled Asset').trim();
+    const folder = sanitizeFolderName(req.body?.folder || 'general');
+    const tags = req.body?.tags
+      ? String(req.body.tags)
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean)
+      : [folder, 'upload'];
 
-    // Cloudinary upload if configured
-    if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY) {
-      const { v2: cloudinary } = await import('cloudinary');
-      cloudinary.config({
-        cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-        api_key: process.env.CLOUDINARY_API_KEY,
-        api_secret: process.env.CLOUDINARY_API_SECRET,
-      });
-
-      const result = await cloudinary.uploader.upload(req.file.path, {
-        folder: `panelverse/${folder}`,
-      });
-      url = result.secure_url;
-      publicId = result.public_id;
-    }
+    // Primary persistent storage via Cloudinary buffer stream (never local ephemeral disk)
+    const cloudResult = await uploadBufferToCloudinary(uploadedFile.buffer, {
+      folder,
+      originalname: uploadedFile.originalname,
+      mimetype: uploadedFile.mimetype,
+    });
 
     const assetData = {
       title,
-      url,
-      publicId,
-      format: req.file.mimetype.split('/')[1] || 'image',
-      bytes: req.file.size,
-      folder,
-      tags: ['upload'],
+      url: cloudResult.url,
+      publicId: cloudResult.publicId,
+      format: cloudResult.format,
+      bytes: cloudResult.bytes,
+      width: cloudResult.width,
+      height: cloudResult.height,
+      folder: cloudResult.folder,
+      mimeType: uploadedFile.mimetype,
+      resourceType: cloudResult.resourceType,
+      tags,
     };
 
     if (isDBConnected()) {
       const asset = await Asset.create(assetData);
-      return res.status(201).json({ success: true, message: 'Asset uploaded', data: asset });
+      return res.status(201).json({
+        success: true,
+        message: 'Image uploaded to Cloudinary and saved to Media Library',
+        data: { ...asset.toObject(), usedIn: [] },
+      });
     }
 
-    const newAsset = { ...assetData, _id: `asset-${Date.now()}` };
+    const newAsset = { ...assetData, _id: `asset-${Date.now()}`, usedIn: [], createdAt: new Date().toISOString() };
     memoryStore.assets.unshift(newAsset);
     res.status(201).json({ success: true, message: 'Asset uploaded', data: newAsset });
   } catch (e) {
@@ -810,10 +853,33 @@ export const uploadAsset = async (req, res, next) => {
 export const deleteAsset = async (req, res, next) => {
   try {
     const { id } = req.params;
+    const force = req.query.force === 'true';
+
     if (isDBConnected()) {
+      const asset = await Asset.findById(id);
+      if (!asset) {
+        return res.status(404).json({ success: false, message: 'Asset not found' });
+      }
+
+      // Check whether any portfolio content still references this asset
+      const references = await findAssetReferences(asset.url);
+      if (references.length > 0 && !force) {
+        return res.status(409).json({
+          success: false,
+          message: `Cannot delete "${asset.title}" because it is currently used by ${references.length} portfolio item(s). Remove it from those items first.`,
+          references,
+        });
+      }
+
+      // Confirm no remaining references exist before deleting from Cloudinary
+      if (references.length === 0 && asset.publicId) {
+        await deleteFromCloudinary(asset.publicId);
+      }
+
       await Asset.findByIdAndDelete(id);
-      return res.status(200).json({ success: true, message: 'Asset removed' });
+      return res.status(200).json({ success: true, message: 'Asset permanently removed from Media Library & Cloudinary' });
     }
+
     memoryStore.assets = memoryStore.assets.filter((a) => a._id !== id);
     res.status(200).json({ success: true, message: 'Asset removed' });
   } catch (e) {

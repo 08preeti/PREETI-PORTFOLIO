@@ -36,6 +36,11 @@ const EducationSchema = new mongoose.Schema(
       trim: true,
     },
     highlights: [{ type: String, trim: true }],
+    imageUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     order: {
       type: Number,
       default: 0,
